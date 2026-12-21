@@ -219,16 +219,16 @@ jobs:
 
     - name: CPack
       if: matrix.package_generator != ''
-      working-directory: ./build
+      working-directory: ${{ github.workspace }}/build
       run: |
         cpack -C ${{matrix.build_type}} -G ${{matrix.package_generator}}
 
     - name: Upload package artifact
-      if: matrix.package_generator != ''
-      uses: actions/upload-artifact@v6
+      if: ${{ github.ref_name == 'main' && github.event_name == 'push' && matrix.package_generator != ''}}
+      uses: actions/upload-artifact@v7
       with:
-        name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.generator}}"
-        path: build/*-Release-*.*
+        name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.build_type}}-${{matrix.generator}}"
+        path: build/*-${{matrix.build_type}}-*.*
 
     - name: Deploy Pages
       if: ${{ matrix.cpp_compiler == env.CLANG_COMPILER && matrix.build_type == 'Release' }}
@@ -269,4 +269,4 @@ jobs:
         tag_name: ${{ needs.prepare_new_version.outputs.version }}
         generate_release_notes: true
         files: |
-          packages/*/*-Release-*.*
+          packages/*/*-*-*.*
