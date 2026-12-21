@@ -193,7 +193,7 @@ namespace base32 {
    */
   size_t getPayloadSize(const std::string_view& userData) {
     size_t userDataChars = userData.size();
-    for (auto chr: userData | std::views::reverse) {
+    for (const auto chr: userData | std::views::reverse) {
       if (chr == '=') {
         userDataChars -= 1;
       } else {
