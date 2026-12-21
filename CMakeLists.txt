@@ -12,6 +12,15 @@ project(
   LANGUAGES CXX
   DESCRIPTION "Base32 encoding/decoding library"
 )
+set(${PROJECT_NAME}_PROJECT_VERSION
+    "v0.0.1"
+    CACHE STRING "Project version"
+)
+string(REGEX REPLACE "^[vV]" "" ${PROJECT_NAME}_PROJECT_VERSION
+                     "${${PROJECT_NAME}_PROJECT_VERSION}"
+)
+
+project(${PROJECT_NAME} VERSION "${${PROJECT_NAME}_PROJECT_VERSION}")
 
 option(${PROJECT_NAME}_BUILD_TESTS "Build test" OFF)
 option(${PROJECT_NAME}_BUILD_FUZZ_TESTS "Build fuzz tests" OFF)
