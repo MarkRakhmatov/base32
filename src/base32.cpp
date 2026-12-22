@@ -27,7 +27,7 @@ namespace {
    *
    * if 64 MB of data is encoded than it should be also possible to decode it. That's why a bigger input is allowed for decoding
    */
-  constexpr size_t gMaxDecodeBase32InputLen = ((gMaxEncodeInputLen * gBitsPerByte + 4) / gBytesPerB32Block);
+  constexpr size_t gMaxDecodeBase32InputLen = (((gMaxEncodeInputLen * gBitsPerByte) + 4) / gBytesPerB32Block);
 
   constexpr std::array<uint8_t, 33> gB32Alphabet{"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"};
   constexpr uint8_t gMaxAlphabetPosions = 128;
@@ -63,7 +63,7 @@ namespace {
     for (const uint8_t pos: gB32Alphabet) {
       table.at(pos) = true;
     }
-    table['='] = true;
+    table.at('=') = true;
 
     return table;
   }
@@ -119,13 +119,13 @@ namespace base32 {
       case gBitsPerByte:
         numOfEquals = gB32Padding6;
         break;
-      case uint8_t(2*gBitsPerByte):
+      case static_cast<uint8_t>(2*gBitsPerByte):
         numOfEquals = gB32Padding4;
         break;
-      case uint8_t(3*gBitsPerByte):
+      case static_cast<uint8_t>(3*gBitsPerByte):
         numOfEquals = gB32Padding3;
         break;
-      case uint8_t(4*gBitsPerByte):
+      case static_cast<uint8_t>(4*gBitsPerByte):
         numOfEquals = gB32Padding1;
         break;
       default:
@@ -142,7 +142,7 @@ namespace base32 {
     }
 
     const size_t userDataChars = userData.size();
-    const size_t outputLength = (userDataChars * 8 + 4) / gBytesPerB32Block;
+    const size_t outputLength = ((userDataChars * 8) + 4) / gBytesPerB32Block;
     const uint8_t numOfEquals = getPaddingBytesCount(userData);
     std::string encodedData(outputLength + numOfEquals, '\0');
 
@@ -161,7 +161,7 @@ namespace base32 {
     }
 
     for (uint8_t i = 0; i < numOfEquals; i++) {
-      encodedData[outputLength + i] = '=';
+      encodedData.at(outputLength + i) = '=';
     }
 
     errCode = Error::NoError;
@@ -193,7 +193,7 @@ namespace base32 {
    */
   size_t getPayloadSize(const std::string_view& userData) {
     size_t userDataChars = userData.size();
-    for (auto chr: userData | std::views::reverse) {
+    for (const auto chr: userData | std::views::reverse) {
       if (chr == '=') {
         userDataChars -= 1;
       } else {
@@ -219,14 +219,14 @@ namespace base32 {
     uint8_t currentByte{0};
     uint8_t bitsLeft{gBitsPerByte};
     for (size_t i = 0; i < userDataChars; i++) {
-      if (userData[i] == ' ') {
+      if (userData.at(i) == ' ') {
         continue;
       }
-      else if (!inAlphabet(userData[i]))
+      else if (!inAlphabet(userData.at(i)))
       {
         return Error::InvalidB32Input;
       }
-      const uint8_t charIndex = gPositionsInAlphabet.at(userData[i]);
+      const uint8_t charIndex = gPositionsInAlphabet.at(userData.at(i));
       if (bitsLeft > gBytesPerB32Block) {
         mask = charIndex << static_cast<uint8_t>(bitsLeft - gBytesPerB32Block);
         currentByte |= mask;
@@ -250,7 +250,7 @@ namespace base32 {
     }
 
     const size_t userDataChars = getPayloadSize(userData);
-    const size_t outputLength = userDataChars > 0? (5*userDataChars - 4)/8: 0;  // round up
+    const size_t outputLength = userDataChars > 0? ((5*userDataChars) - 4)/8: 0;  // round up
     Bytes decodedData;
     decodedData.reserve(outputLength);
     errCode =  decodePayload(userData, userDataChars, decodedData);

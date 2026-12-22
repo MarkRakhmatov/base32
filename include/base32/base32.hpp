@@ -1,4 +1,5 @@
-#pragma once
+#ifndef BASE32_HPP
+#define BASE32_HPP
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -58,3 +59,4 @@ namespace base32 {
    */
   Bytes decode(std::string_view userData, Error& errCode);
 }  // namespace base32
+#endif // BASE32_HPP
